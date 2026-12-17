@@ -1,0 +1,6 @@
+{
+  "name": "FF Tournament Pro",
+  "description": "Competitive Free Fire esports tournament platform with Flutter Android source, Firebase backend, PKT match scheduling, secure room credentials, and wallet workflows.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,232 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private player account and server-managed wallet balance.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "username": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "freeFireUid": { "type": "string", "minLength": 6, "maxLength": 16, "pattern": "^[0-9]{6,16}$" },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "walletBalance": { "type": "number" },
+        "role": { "type": "string", "enum": ["player", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "username", "freeFireUid", "walletBalance", "role", "createdAt", "updatedAt"]
+    },
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Public player esports stats and leaderboard profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "freeFireUid": { "type": "string", "minLength": 6, "maxLength": 16, "pattern": "^[0-9]{6,16}$" },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "totalMatches": { "type": "number" },
+        "wins": { "type": "number" },
+        "totalKills": { "type": "number" },
+        "totalPoints": { "type": "number" },
+        "rankTier": { "type": "string", "maxLength": 32 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "freeFireUid", "totalMatches", "wins", "totalKills", "totalPoints", "updatedAt"]
+    },
+    "Tournament": {
+      "title": "Tournament",
+      "description": "Public tournament metadata without room credentials.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "mode": { "type": "string", "enum": ["solo", "duo", "squad"] },
+        "mapName": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "entryFee": { "type": "number" },
+        "prizePool": { "type": "number" },
+        "totalSlots": { "type": "number" },
+        "availableSlots": { "type": "number" },
+        "matchAt": { "type": "string", "format": "date-time" },
+        "registrationCloseAt": { "type": "string", "format": "date-time" },
+        "roomReleaseAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["upcoming", "live", "completed", "cancelled"] },
+        "featured": { "type": "boolean" },
+        "bannerKey": { "type": "string", "maxLength": 64 },
+        "rules": { "type": "array", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tournamentId", "title", "mode", "mapName", "entryFee", "prizePool", "totalSlots", "availableSlots", "matchAt", "registrationCloseAt", "roomReleaseAt", "status", "featured", "createdAt", "updatedAt"]
+    },
+    "RoomCredential": {
+      "title": "RoomCredential",
+      "description": "Restricted room ID and password released only after release time to approved players.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "roomPassword": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "serverRegion": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tournamentId", "roomId", "roomPassword", "updatedAt"]
+    },
+    "Registration": {
+      "title": "Registration",
+      "description": "Deterministic player tournament registration preventing duplicate joins.",
+      "type": "object",
+      "properties": {
+        "registrationId": { "type": "string", "minLength": 3, "maxLength": 256, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerUsername": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "freeFireUid": { "type": "string", "minLength": 6, "maxLength": 16, "pattern": "^[0-9]{6,16}$" },
+        "teamId": { "type": "string", "maxLength": 128 },
+        "teamName": { "type": "string", "maxLength": 40 },
+        "mode": { "type": "string", "enum": ["solo", "duo", "squad"] },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "entryFeePaid": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["registrationId", "tournamentId", "userId", "playerUsername", "freeFireUid", "mode", "status", "entryFeePaid", "createdAt", "updatedAt"]
+    },
+    "Team": {
+      "title": "Team",
+      "description": "Registered esports duo or squad team.",
+      "type": "object",
+      "properties": {
+        "teamId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "tag": { "type": "string", "minLength": 2, "maxLength": 8 },
+        "captainId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mode": { "type": "string", "enum": ["duo", "squad"] },
+        "memberUids": { "type": "array", "maxLength": 4 },
+        "memberNames": { "type": "array", "maxLength": 4 },
+        "wins": { "type": "number" },
+        "totalKills": { "type": "number" },
+        "totalPoints": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teamId", "name", "tag", "captainId", "mode", "memberUids", "wins", "totalKills", "totalPoints", "createdAt", "updatedAt"]
+    },
+    "TransactionRequest": {
+      "title": "TransactionRequest",
+      "description": "Player deposit or withdrawal request (always starts pending; only server/admin approves).",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["deposit", "withdrawal"] },
+        "method": { "type": "string", "enum": ["easypaisa", "jazzcash", "sadapay"] },
+        "amount": { "type": "number" },
+        "referenceNumber": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "accountNumber": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "accountTitle": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "proofUrl": { "type": "string", "maxLength": 500 },
+        "demoMode": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "userId", "type", "method", "amount", "referenceNumber", "accountNumber", "accountTitle", "demoMode", "status", "createdAt", "updatedAt"]
+    },
+    "TournamentResult": {
+      "title": "TournamentResult",
+      "description": "Official match placement, kills, points, and prize distribution record.",
+      "type": "object",
+      "properties": {
+        "resultId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tournamentTitle": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teamId": { "type": "string", "maxLength": 128 },
+        "playerUsername": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "teamName": { "type": "string", "maxLength": 40 },
+        "placement": { "type": "number" },
+        "kills": { "type": "number" },
+        "points": { "type": "number" },
+        "prizeWon": { "type": "number" },
+        "verifiedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["resultId", "tournamentId", "tournamentTitle", "userId", "playerUsername", "placement", "kills", "points", "prizeWon", "verifiedAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "Player notification for registration, room release, results, and wallet updates.",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["registration", "approval", "rejection", "reminder", "room_release", "results", "wallet"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "tournamentId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notificationId", "userId", "type", "title", "body", "read", "createdAt"]
+    },
+    "PaymentAccounts": {
+      "title": "PaymentAccounts",
+      "description": "Admin receiving account numbers for Easypaisa, JazzCash, and SadaPay deposits.",
+      "type": "object",
+      "properties": {
+        "easypaisaNumber": { "type": "string", "maxLength": 32 },
+        "easypaisaTitle": { "type": "string", "maxLength": 64 },
+        "jazzcashNumber": { "type": "string", "maxLength": 32 },
+        "jazzcashTitle": { "type": "string", "maxLength": 64 },
+        "sadapayNumber": { "type": "string", "maxLength": 32 },
+        "sadapayTitle": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account and wallet balance."
+    },
+    "/playerProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Public player esports stats and leaderboard profile."
+    },
+    "/tournaments/{tournamentId}": {
+      "schema": { "$ref": "#/entities/Tournament" },
+      "description": "Public tournament metadata without room credentials."
+    },
+    "/tournaments/{tournamentId}/privateCredentials/{credId}": {
+      "schema": { "$ref": "#/entities/RoomCredential" },
+      "description": "Restricted room ID and password gated by approved registration and release time."
+    },
+    "/registrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/Registration" },
+      "description": "Deterministic player registration records keyed by tournamentId_userId."
+    },
+    "/teams/{teamId}": {
+      "schema": { "$ref": "#/entities/Team" },
+      "description": "Registered esports duo and squad teams."
+    },
+    "/transactionRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/TransactionRequest" },
+      "description": "Wallet deposit and withdrawal requests."
+    },
+    "/tournamentResults/{resultId}": {
+      "schema": { "$ref": "#/entities/TournamentResult" },
+      "description": "Official match results and prize payouts."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "Player-scoped notification center items."
+    },
+    "/appSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/PaymentAccounts" },
+      "description": "Admin-configured payment receiving channels."
+    }
+  }
+}
